@@ -17,35 +17,45 @@ import type {
 
 export namespace GrowthReport {
   export type PropertyKeys =
+    | 'aggregateGrowthRate'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'derivedGrowthRate'
     | 'egressPermitted'
     | 'executionMode'
-    | 'forecastExclusionFlag'
     | 'governanceStatus'
-    | 'publicationTimestamp'
+    | 'ontologyVerificationState'
+    | 'publishedTimestamp'
+    | 'reportDigest'
     | 'reportId'
     | 'reportTitle'
+    | 'repositoryAnchorId'
+    | 'seriesId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly reports: GrowthSeries.ObjectSet;
+    readonly growthReport: $SingleLinkAccessor<GrowthSeries>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'AggregateGrowthRate'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly aggregateGrowthRate: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DerivedGrowthRate'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly derivedGrowthRate: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -61,21 +71,27 @@ export namespace GrowthReport {
     /**
      *   property status: active
      *
-     *   display name: 'ForecastExclusionFlag'
-     */
-    readonly forecastExclusionFlag: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublicationTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly publicationTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PublishedTimestamp'
+     */
+    readonly publishedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReportDigest'
+     */
+    readonly reportDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,6 +104,18 @@ export namespace GrowthReport {
      *   display name: 'ReportTitle'
      */
     readonly reportTitle: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SeriesId'
+     */
+    readonly seriesId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface GrowthReport extends $ObjectTypeDefinition {
     strictProps: GrowthReport.StrictProps;
     requiredProps: 'reportId';
     apiName: 'GrowthReport';
-    description: 'A published report containing derived growth statistics from one or more series, published via the publishGrowthReport lexicon.';
+    description: 'A published report deriving transparent growth statistics from registered observations and series.';
     displayName: 'Growth Report';
     icon: {
       type: 'blueprint';
@@ -139,13 +167,13 @@ export interface GrowthReport extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      reports: $ObjectMetadata.Link<GrowthSeries, true>;
+      growthReport: $ObjectMetadata.Link<GrowthSeries, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'reportId';
@@ -154,15 +182,21 @@ export interface GrowthReport extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'AggregateGrowthRate'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      aggregateGrowthRate: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DerivedGrowthRate'
+       *   display name: 'CanonicalTargetId'
        */
-      derivedGrowthRate: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,21 +212,27 @@ export interface GrowthReport extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ForecastExclusionFlag'
-       */
-      forecastExclusionFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublicationTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      publicationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PublishedTimestamp'
+       */
+      publishedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReportDigest'
+       */
+      reportDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,6 +245,18 @@ export interface GrowthReport extends $ObjectTypeDefinition {
        *   display name: 'ReportTitle'
        */
       reportTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SeriesId'
+       */
+      seriesId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

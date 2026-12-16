@@ -2,7 +2,7 @@
   "actionTypes": {
     "append-identity-event": {
       "apiName": "append-identity-event",
-      "description": "Appends a new identity event to the journal, verifying DID consistency before recording.",
+      "description": "Append a new identity event to the Kasa observatory journal.",
       "displayName": "Append Identity Event",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -38,21 +47,21 @@
           "required": true,
           "typeClasses": []
         },
-        "eventAction": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EventAction",
-          "required": true,
-          "typeClasses": []
-        },
         "eventTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "EventTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "eventType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EventType",
           "required": true,
           "typeClasses": []
         },
@@ -117,6 +126,15 @@
               }
             }
           }
+        },
+        "journalDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "JournalDigest",
+          "required": false,
+          "typeClasses": []
         },
         "journalEntryId": {
           "dataType": {
@@ -127,6 +145,33 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceId",
+          "required": false,
+          "typeClasses": []
+        },
         "updatedAt": {
           "dataType": {
             "type": "timestamp"
@@ -143,15 +188,6 @@
           "description": "",
           "displayName": "ValidationDigest",
           "required": true,
-          "typeClasses": []
-        },
-        "verifiedFlag": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "VerifiedFlag",
-          "required": false,
           "typeClasses": []
         }
       },
@@ -160,7 +196,7 @@
     },
     "ingest-capacity-measurement": {
       "apiName": "ingest-capacity-measurement",
-      "description": "Updates a compute capacity cell with a new measurement value, respecting mesh placement and state machine constraints.",
+      "description": "Ingest a new compute capacity measurement from an observation.",
       "displayName": "Ingest Capacity Measurement",
       "operations": [
         {
@@ -169,13 +205,13 @@
         }
       ],
       "parameters": {
-        "cellCapacity": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CellCapacity",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "cellId": {
@@ -184,498 +220,6 @@
           },
           "description": "",
           "displayName": "CellId",
-          "required": true,
-          "typeClasses": []
-        },
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "lastUpdateTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastUpdateTimestamp",
-          "required": false,
-          "typeClasses": []
-        },
-        "meshZone": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "MeshZone",
-          "required": true,
-          "typeClasses": []
-        },
-        "stateMachinePhase": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "StateMachinePhase",
-          "required": true,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.ingest-capacity-measurement",
-      "status": "ACTIVE"
-    },
-    "publish-growth-report": {
-      "apiName": "publish-growth-report",
-      "description": "Derives and publishes a growth statistics report from linked series, with forecast exclusion enforced.",
-      "displayName": "Publish Growth Report",
-      "operations": [
-        {
-          "objectTypeApiName": "GrowthReport",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "derivedGrowthRate": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "DerivedGrowthRate",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "forecastExclusionFlag": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "ForecastExclusionFlag",
-          "required": false,
-          "typeClasses": []
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "publicationTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "PublicationTimestamp",
-          "required": true,
-          "typeClasses": []
-        },
-        "reportId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ReportId",
-          "required": true,
-          "typeClasses": []
-        },
-        "reportTitle": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ReportTitle",
-          "required": true,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.publish-growth-report",
-      "status": "ACTIVE"
-    },
-    "register-growth-series": {
-      "apiName": "register-growth-series",
-      "description": "Registers a new named series for tracking computing-capacity metrics over time.",
-      "displayName": "Register Growth Series",
-      "operations": [
-        {
-          "objectTypeApiName": "GrowthSeries",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "activeFlag": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "ActiveFlag",
-          "required": false,
-          "typeClasses": []
-        },
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "derivationMethod": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DerivationMethod",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "observationId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ObservationId",
-          "required": false,
-          "typeClasses": []
-        },
-        "registrationTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "RegistrationTimestamp",
-          "required": true,
-          "typeClasses": []
-        },
-        "reportId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ReportId",
-          "required": false,
-          "typeClasses": []
-        },
-        "seriesId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SeriesId",
-          "required": true,
-          "typeClasses": []
-        },
-        "seriesName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SeriesName",
-          "required": true,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.register-growth-series",
-      "status": "ACTIVE"
-    },
-    "register-observation": {
-      "apiName": "register-observation",
-      "description": "Creates a new capacity observation record from a registered public source, enforcing coverage-honesty validation.",
-      "displayName": "Register Observation",
-      "operations": [
-        {
-          "objectTypeApiName": "Observation",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "cellId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CellId",
-          "required": false,
-          "typeClasses": []
-        },
-        "coverageHonestyFlag": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "CoverageHonestyFlag",
           "required": true,
           "typeClasses": []
         },
@@ -783,15 +327,42 @@
           },
           "description": "",
           "displayName": "ObservationId",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
-        "sourceUri": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceUri",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "regionCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RegionCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceId",
           "required": false,
           "typeClasses": []
         },
@@ -814,20 +385,38 @@
           "typeClasses": []
         }
       },
-      "rid": "ri.action.register-observation",
+      "rid": "ri.action.ingest-capacity-measurement",
       "status": "ACTIVE"
     },
-    "register-source": {
-      "apiName": "register-source",
-      "description": "Adds a new public data source to the registry for observation ingestion.",
-      "displayName": "Register Source",
+    "publish-growth-report": {
+      "apiName": "publish-growth-report",
+      "description": "Publish a transparent growth report derived from registered series.",
+      "displayName": "Publish Growth Report",
       "operations": [
         {
-          "objectTypeApiName": "SourceRegistry",
+          "objectTypeApiName": "GrowthReport",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "aggregateGrowthRate": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "AggregateGrowthRate",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -908,23 +497,384 @@
             }
           }
         },
-        "ingestionEnabled": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IngestionEnabled",
-          "required": false,
-          "typeClasses": []
-        },
-        "journalEntryId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "JournalEntryId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
+        },
+        "publishedTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PublishedTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "reportDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReportDigest",
+          "required": false,
+          "typeClasses": []
+        },
+        "reportId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReportId",
+          "required": true,
+          "typeClasses": []
+        },
+        "reportTitle": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReportTitle",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "seriesId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SeriesId",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.publish-growth-report",
+      "status": "ACTIVE"
+    },
+    "register-growth-series": {
+      "apiName": "register-growth-series",
+      "description": "Register a new growth series grouping capacity measurements.",
+      "displayName": "Register Growth Series",
+      "operations": [
+        {
+          "objectTypeApiName": "GrowthSeries",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "cellId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CellId",
+          "required": false,
+          "typeClasses": []
+        },
+        "coverageHonestyFlag": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "CoverageHonestyFlag",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "growthRate": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "GrowthRate",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registrationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegistrationTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "seriesId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SeriesId",
+          "required": true,
+          "typeClasses": []
+        },
+        "seriesName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SeriesName",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.register-growth-series",
+      "status": "ACTIVE"
+    },
+    "register-observation": {
+      "apiName": "register-observation",
+      "description": "Record a new observation from a registered public source.",
+      "displayName": "Register Observation",
+      "operations": [
+        {
+          "objectTypeApiName": "Observation",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
         },
         "observationId": {
           "dataType": {
@@ -932,16 +882,237 @@
           },
           "description": "",
           "displayName": "ObservationId",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "reliabilityScore": {
+        "observationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ObservationTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "observedValue": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "ReliabilityScore",
+          "displayName": "ObservedValue",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceRegistryId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceRegistryId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceUrl": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceUrl",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.register-observation",
+      "status": "ACTIVE"
+    },
+    "register-source": {
+      "apiName": "register-source",
+      "description": "Register a new public data source for capacity measurement ingestion.",
+      "displayName": "Register Source",
+      "operations": [
+        {
+          "objectTypeApiName": "SourceRegistry",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "activeFlag": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "ActiveFlag",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "lexiconProjection": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "LexiconProjection",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registrationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegistrationTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "sourceId": {
@@ -996,117 +1167,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-kasa under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ComputeCapacityCell": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1115,11 +1278,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "cells",
-          "cardinality": "MANY",
-          "displayName": "cells",
-          "linkTypeRid": "ri.ComputeCapacityCell.cell-holds-observation.Observation",
+          "apiName": "observation",
+          "cardinality": "ONE",
+          "displayName": "observation",
+          "foreignKeyPropertyApiName": "observationId",
+          "linkTypeRid": "ri.Observation.observation-feeds-capacity-cell.ComputeCapacityCell",
           "objectTypeApiName": "Observation",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "seriesMembers",
+          "cardinality": "MANY",
+          "displayName": "seriesMembers",
+          "linkTypeRid": "ri.ComputeCapacityCell.capacity-cell-belongs-to-series.GrowthSeries",
+          "objectTypeApiName": "GrowthSeries",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kasa-observatory-to-repository-anchor.ComputeCapacityCell",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kasa-observatory-to-canonical-parent.ComputeCapacityCell",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1127,7 +1317,7 @@
         "aliases": [],
         "apiName": "ComputeCapacityCell",
         "datasources": [],
-        "description": "A cell in the Kasa mesh representing a unit of computing capacity measurement or processing state.",
+        "description": "A single measured data point of public computing capacity at a given time and location.",
         "displayName": "Compute Capacity Cell",
         "icon": {
           "color": "#2D72D2",
@@ -1137,12 +1327,12 @@
         "pluralDisplayName": "",
         "primaryKey": "cellId",
         "properties": {
-          "cellCapacity": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "CellCapacity",
-            "rid": "ri.ComputeCapacityCell.cellCapacity",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ComputeCapacityCell.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1209,36 +1399,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastUpdateTimestamp": {
+          "measuredCapacity": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "MeasuredCapacity",
+            "rid": "ri.ComputeCapacityCell.measuredCapacity",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "measurementTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastUpdateTimestamp",
-            "rid": "ri.ComputeCapacityCell.lastUpdateTimestamp",
+            "displayName": "MeasurementTimestamp",
+            "rid": "ri.ComputeCapacityCell.measurementTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "meshZone": {
+          "observationId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MeshZone",
-            "rid": "ri.ComputeCapacityCell.meshZone",
+            "displayName": "ObservationId",
+            "rid": "ri.ComputeCapacityCell.observationId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "stateMachinePhase": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StateMachinePhase",
-            "rid": "ri.ComputeCapacityCell.stateMachinePhase",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ComputeCapacityCell.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "regionCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RegionCode",
+            "rid": "ri.ComputeCapacityCell.regionCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ComputeCapacityCell.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceId",
+            "rid": "ri.ComputeCapacityCell.sourceId",
             "status": {
               "type": "active"
             },
@@ -1279,7 +1517,7 @@
     "GrowthReport": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1288,10 +1526,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "reports",
-          "cardinality": "MANY",
-          "displayName": "reports",
-          "linkTypeRid": "ri.GrowthReport.report-covers-series.GrowthSeries",
+          "apiName": "growthReport",
+          "cardinality": "ONE",
+          "displayName": "growthReport",
+          "foreignKeyPropertyApiName": "seriesId",
+          "linkTypeRid": "ri.GrowthSeries.series-informs-report.GrowthReport",
           "objectTypeApiName": "GrowthSeries",
           "status": "ACTIVE"
         }
@@ -1300,7 +1539,7 @@
         "aliases": [],
         "apiName": "GrowthReport",
         "datasources": [],
-        "description": "A published report containing derived growth statistics from one or more series, published via the publishGrowthReport lexicon.",
+        "description": "A published report deriving transparent growth statistics from registered observations and series.",
         "displayName": "Growth Report",
         "icon": {
           "color": "#2D72D2",
@@ -1310,24 +1549,36 @@
         "pluralDisplayName": "",
         "primaryKey": "reportId",
         "properties": {
-          "createdAt": {
+          "aggregateGrowthRate": {
             "dataType": {
-              "type": "timestamp"
+              "type": "double"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.GrowthReport.createdAt",
+            "displayName": "AggregateGrowthRate",
+            "rid": "ri.GrowthReport.aggregateGrowthRate",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "derivedGrowthRate": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "DerivedGrowthRate",
-            "rid": "ri.GrowthReport.derivedGrowthRate",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GrowthReport.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.GrowthReport.createdAt",
             "status": {
               "type": "active"
             },
@@ -1358,18 +1609,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "forecastExclusionFlag": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "ForecastExclusionFlag",
-            "rid": "ri.GrowthReport.forecastExclusionFlag",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1382,12 +1621,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "publicationTimestamp": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GrowthReport.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "publishedTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "PublicationTimestamp",
-            "rid": "ri.GrowthReport.publicationTimestamp",
+            "displayName": "PublishedTimestamp",
+            "rid": "ri.GrowthReport.publishedTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reportDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ReportDigest",
+            "rid": "ri.GrowthReport.reportDigest",
             "status": {
               "type": "active"
             },
@@ -1412,6 +1675,30 @@
             },
             "displayName": "ReportTitle",
             "rid": "ri.GrowthReport.reportTitle",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GrowthReport.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "seriesId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SeriesId",
+            "rid": "ri.GrowthReport.seriesId",
             "status": {
               "type": "active"
             },
@@ -1452,7 +1739,7 @@
     "GrowthSeries": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1461,20 +1748,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "series",
+          "apiName": "growthSeries",
           "cardinality": "ONE",
-          "displayName": "series",
-          "foreignKeyPropertyApiName": "observationId",
-          "linkTypeRid": "ri.Observation.observation-belongs-to-series.GrowthSeries",
-          "objectTypeApiName": "Observation",
+          "displayName": "growthSeries",
+          "foreignKeyPropertyApiName": "cellId",
+          "linkTypeRid": "ri.ComputeCapacityCell.capacity-cell-belongs-to-series.GrowthSeries",
+          "objectTypeApiName": "ComputeCapacityCell",
           "status": "ACTIVE"
         },
         {
-          "apiName": "seriesRef3",
-          "cardinality": "ONE",
-          "displayName": "seriesRef3",
-          "foreignKeyPropertyApiName": "reportId",
-          "linkTypeRid": "ri.GrowthReport.report-covers-series.GrowthSeries",
+          "apiName": "includedSeries",
+          "cardinality": "MANY",
+          "displayName": "includedSeries",
+          "linkTypeRid": "ri.GrowthSeries.series-informs-report.GrowthReport",
           "objectTypeApiName": "GrowthReport",
           "status": "ACTIVE"
         }
@@ -1483,7 +1769,7 @@
         "aliases": [],
         "apiName": "GrowthSeries",
         "datasources": [],
-        "description": "A named series of observations tracking a specific computing-capacity metric over time, registered via the registerSeries lexicon.",
+        "description": "A time-series of capacity measurements grouped by a defined growth metric or category.",
         "displayName": "Growth Series",
         "icon": {
           "color": "#2D72D2",
@@ -1493,12 +1779,36 @@
         "pluralDisplayName": "",
         "primaryKey": "seriesId",
         "properties": {
-          "activeFlag": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GrowthSeries.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "cellId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CellId",
+            "rid": "ri.GrowthSeries.cellId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "coverageHonestyFlag": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "ActiveFlag",
-            "rid": "ri.GrowthSeries.activeFlag",
+            "displayName": "CoverageHonestyFlag",
+            "rid": "ri.GrowthSeries.coverageHonestyFlag",
             "status": {
               "type": "active"
             },
@@ -1511,18 +1821,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.GrowthSeries.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "derivationMethod": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DerivationMethod",
-            "rid": "ri.GrowthSeries.derivationMethod",
             "status": {
               "type": "active"
             },
@@ -1565,12 +1863,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "observationId": {
+          "growthRate": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "GrowthRate",
+            "rid": "ri.GrowthSeries.growthRate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ObservationId",
-            "rid": "ri.GrowthSeries.observationId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GrowthSeries.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1589,12 +1899,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reportId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReportId",
-            "rid": "ri.GrowthSeries.reportId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GrowthSeries.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1659,7 +1969,7 @@
     "IdentityJournal": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1668,10 +1978,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "journalEntries",
-          "cardinality": "MANY",
-          "displayName": "journalEntries",
-          "linkTypeRid": "ri.IdentityJournal.journal-records-identity.SourceRegistry",
+          "apiName": "sourceRegistry",
+          "cardinality": "ONE",
+          "displayName": "sourceRegistry",
+          "foreignKeyPropertyApiName": "sourceId",
+          "linkTypeRid": "ri.SourceRegistry.identity-journal-authored-by-source.IdentityJournal",
           "objectTypeApiName": "SourceRegistry",
           "status": "ACTIVE"
         }
@@ -1680,7 +1991,7 @@
         "aliases": [],
         "apiName": "IdentityJournal",
         "datasources": [],
-        "description": "An append-only journal recording identity events and DID-related state changes for the Kasa actor.",
+        "description": "An append-only journal recording identity events for the Kasa observatory actor.",
         "displayName": "Identity Journal",
         "icon": {
           "color": "#2D72D2",
@@ -1690,6 +2001,18 @@
         "pluralDisplayName": "",
         "primaryKey": "journalEntryId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IdentityJournal.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1726,24 +2049,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "eventAction": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EventAction",
-            "rid": "ri.IdentityJournal.eventAction",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "eventTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "EventTimestamp",
             "rid": "ri.IdentityJournal.eventTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "eventType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EventType",
+            "rid": "ri.IdentityJournal.eventType",
             "status": {
               "type": "active"
             },
@@ -1774,12 +2097,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "journalDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "JournalDigest",
+            "rid": "ri.IdentityJournal.journalDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "journalEntryId": {
             "dataType": {
               "type": "string"
             },
             "displayName": "JournalEntryId",
             "rid": "ri.IdentityJournal.journalEntryId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IdentityJournal.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IdentityJournal.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceId",
+            "rid": "ri.IdentityJournal.sourceId",
             "status": {
               "type": "active"
             },
@@ -1809,18 +2180,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "verifiedFlag": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "VerifiedFlag",
-            "rid": "ri.IdentityJournal.verifiedFlag",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.IdentityJournal",
@@ -1832,7 +2191,7 @@
     "Observation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1841,27 +2200,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "observations",
-          "cardinality": "MANY",
-          "displayName": "observations",
-          "linkTypeRid": "ri.Observation.observation-belongs-to-series.GrowthSeries",
-          "objectTypeApiName": "GrowthSeries",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "observationsViaObservationDrawnFromSource",
-          "cardinality": "MANY",
-          "displayName": "observationsViaObservationDrawnFromSource",
-          "linkTypeRid": "ri.Observation.observation-drawn-from-source.SourceRegistry",
+          "apiName": "sourceRegistry",
+          "cardinality": "ONE",
+          "displayName": "sourceRegistry",
+          "foreignKeyPropertyApiName": "sourceId",
+          "linkTypeRid": "ri.SourceRegistry.source-produces-observation.Observation",
           "objectTypeApiName": "SourceRegistry",
           "status": "ACTIVE"
         },
         {
-          "apiName": "observation",
-          "cardinality": "ONE",
-          "displayName": "observation",
-          "foreignKeyPropertyApiName": "cellId",
-          "linkTypeRid": "ri.ComputeCapacityCell.cell-holds-observation.Observation",
+          "apiName": "capacityCells",
+          "cardinality": "MANY",
+          "displayName": "capacityCells",
+          "linkTypeRid": "ri.Observation.observation-feeds-capacity-cell.ComputeCapacityCell",
           "objectTypeApiName": "ComputeCapacityCell",
           "status": "ACTIVE"
         }
@@ -1870,8 +2221,8 @@
         "aliases": [],
         "apiName": "Observation",
         "datasources": [],
-        "description": "A single measured data point of public computing capacity from a registered source, recorded via the registerObservation lexicon.",
-        "displayName": "Capacity Observation",
+        "description": "A recorded observation from a public source, serving as planning evidence without forecasting authority.",
+        "displayName": "Observation",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1880,24 +2231,12 @@
         "pluralDisplayName": "",
         "primaryKey": "observationId",
         "properties": {
-          "cellId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CellId",
-            "rid": "ri.Observation.cellId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "coverageHonestyFlag": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "CoverageHonestyFlag",
-            "rid": "ri.Observation.coverageHonestyFlag",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Observation.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1952,30 +2291,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "measuredCapacity": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "MeasuredCapacity",
-            "rid": "ri.Observation.measuredCapacity",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "measurementTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "MeasurementTimestamp",
-            "rid": "ri.Observation.measurementTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "observationId": {
             "dataType": {
               "type": "string"
@@ -1988,12 +2303,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceUri": {
+          "observationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ObservationTimestamp",
+            "rid": "ri.Observation.observationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "observedValue": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ObservedValue",
+            "rid": "ri.Observation.observedValue",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceUri",
-            "rid": "ri.Observation.sourceUri",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Observation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Observation.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceId",
+            "rid": "ri.Observation.sourceId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceRegistryId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceRegistryId",
+            "rid": "ri.Observation.sourceRegistryId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceUrl": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceUrl",
+            "rid": "ri.Observation.sourceUrl",
             "status": {
               "type": "active"
             },
@@ -2034,7 +2421,7 @@
     "SourceRegistry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2043,20 +2430,18 @@
       },
       "linkTypes": [
         {
-          "apiName": "source",
-          "cardinality": "ONE",
-          "displayName": "source",
-          "foreignKeyPropertyApiName": "observationId",
-          "linkTypeRid": "ri.Observation.observation-drawn-from-source.SourceRegistry",
+          "apiName": "observations",
+          "cardinality": "MANY",
+          "displayName": "observations",
+          "linkTypeRid": "ri.SourceRegistry.source-produces-observation.Observation",
           "objectTypeApiName": "Observation",
           "status": "ACTIVE"
         },
         {
-          "apiName": "sourceRef5",
-          "cardinality": "ONE",
-          "displayName": "sourceRef5",
-          "foreignKeyPropertyApiName": "journalEntryId",
-          "linkTypeRid": "ri.IdentityJournal.journal-records-identity.SourceRegistry",
+          "apiName": "journalEntries",
+          "cardinality": "MANY",
+          "displayName": "journalEntries",
+          "linkTypeRid": "ri.SourceRegistry.identity-journal-authored-by-source.IdentityJournal",
           "objectTypeApiName": "IdentityJournal",
           "status": "ACTIVE"
         }
@@ -2065,7 +2450,7 @@
         "aliases": [],
         "apiName": "SourceRegistry",
         "datasources": [],
-        "description": "A registered public data source used for capacity observations, governed by the registerSource lexicon.",
+        "description": "A registered public data source used for capacity measurement ingestion.",
         "displayName": "Source Registry",
         "icon": {
           "color": "#2D72D2",
@@ -2075,6 +2460,30 @@
         "pluralDisplayName": "",
         "primaryKey": "sourceId",
         "properties": {
+          "activeFlag": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ActiveFlag",
+            "rid": "ri.SourceRegistry.activeFlag",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SourceRegistry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2123,48 +2532,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ingestionEnabled": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IngestionEnabled",
-            "rid": "ri.SourceRegistry.ingestionEnabled",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "journalEntryId": {
+          "lexiconProjection": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "JournalEntryId",
-            "rid": "ri.SourceRegistry.journalEntryId",
+            "displayName": "LexiconProjection",
+            "rid": "ri.SourceRegistry.lexiconProjection",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "observationId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ObservationId",
-            "rid": "ri.SourceRegistry.observationId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SourceRegistry.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reliabilityScore": {
+          "registrationTimestamp": {
             "dataType": {
-              "type": "double"
+              "type": "timestamp"
             },
-            "displayName": "ReliabilityScore",
-            "rid": "ri.SourceRegistry.reliabilityScore",
+            "displayName": "RegistrationTimestamp",
+            "rid": "ri.SourceRegistry.registrationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SourceRegistry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2237,54 +2646,176 @@
         "titleProperty": "sourceId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kasaObservatoryGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "kasaObservatoryGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kasa-observatory-to-repository-anchor.ComputeCapacityCell",
+          "objectTypeApiName": "ComputeCapacityCell",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kasaObservatoryDomainItems",
+          "cardinality": "MANY",
+          "displayName": "kasaObservatoryDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kasa-observatory-to-canonical-parent.ComputeCapacityCell",
+          "objectTypeApiName": "ComputeCapacityCell",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiKasa",
-    "description": "Ontology for recording public-source computing-capacity growth observations, deriving transparent growth rates, and publishing coverage-honest reports without forecasting or adjudication.",
-    "displayName": "Kasa Measurement Observatory",
+    "description": "Measurement organ ontology for recording public computing-capacity growth statistics, observations, and transparent growth-rate derivations without forecasting or adjudication.",
+    "displayName": "Kasa Growth Observatory",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kasa-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

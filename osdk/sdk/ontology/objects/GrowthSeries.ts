@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { Observation } from './Observation.js';
+import type { ComputeCapacityCell } from './ComputeCapacityCell.js';
 import type { GrowthReport } from './GrowthReport.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,44 +18,52 @@ import type {
 
 export namespace GrowthSeries {
   export type PropertyKeys =
-    | 'activeFlag'
+    | 'canonicalTargetId'
+    | 'cellId'
+    | 'coverageHonestyFlag'
     | 'createdAt'
-    | 'derivationMethod'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'observationId'
+    | 'growthRate'
+    | 'ontologyVerificationState'
     | 'registrationTimestamp'
-    | 'reportId'
+    | 'repositoryAnchorId'
     | 'seriesId'
     | 'seriesName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly series: $SingleLinkAccessor<Observation>;
-    readonly seriesRef3: $SingleLinkAccessor<GrowthReport>;
+    readonly growthSeries: $SingleLinkAccessor<ComputeCapacityCell>;
+    readonly includedSeries: GrowthReport.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActiveFlag'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly activeFlag: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CellId'
+     */
+    readonly cellId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CoverageHonestyFlag'
+     */
+    readonly coverageHonestyFlag: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DerivationMethod'
-     */
-    readonly derivationMethod: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -77,9 +85,15 @@ export namespace GrowthSeries {
     /**
      *   property status: active
      *
-     *   display name: 'ObservationId'
+     *   display name: 'GrowthRate'
      */
-    readonly observationId: $PropType['string'] | undefined;
+    readonly growthRate: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,9 +103,9 @@ export namespace GrowthSeries {
     /**
      *   property status: active
      *
-     *   display name: 'ReportId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly reportId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +160,7 @@ export interface GrowthSeries extends $ObjectTypeDefinition {
     strictProps: GrowthSeries.StrictProps;
     requiredProps: 'seriesId';
     apiName: 'GrowthSeries';
-    description: 'A named series of observations tracking a specific computing-capacity metric over time, registered via the registerSeries lexicon.';
+    description: 'A time-series of capacity measurements grouped by a defined growth metric or category.';
     displayName: 'Growth Series';
     icon: {
       type: 'blueprint';
@@ -155,14 +169,14 @@ export interface GrowthSeries extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      series: $ObjectMetadata.Link<Observation, false>;
-      seriesRef3: $ObjectMetadata.Link<GrowthReport, false>;
+      growthSeries: $ObjectMetadata.Link<ComputeCapacityCell, false>;
+      includedSeries: $ObjectMetadata.Link<GrowthReport, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'seriesId';
@@ -171,21 +185,27 @@ export interface GrowthSeries extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActiveFlag'
+       *   display name: 'CanonicalTargetId'
        */
-      activeFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CellId'
+       */
+      cellId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CoverageHonestyFlag'
+       */
+      coverageHonestyFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DerivationMethod'
-       */
-      derivationMethod: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,9 +227,15 @@ export interface GrowthSeries extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ObservationId'
+       *   display name: 'GrowthRate'
        */
-      observationId: $PropertyDef<'string', 'nullable', 'single'>;
+      growthRate: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,9 +245,9 @@ export interface GrowthSeries extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReportId'
+       *   display name: 'RepositoryAnchorId'
        */
-      reportId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

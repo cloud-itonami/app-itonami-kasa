@@ -17,23 +17,33 @@ import type {
 
 export namespace IdentityJournal {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'didIdentifier'
     | 'egressPermitted'
-    | 'eventAction'
     | 'eventTimestamp'
+    | 'eventType'
     | 'executionMode'
     | 'governanceStatus'
+    | 'journalDigest'
     | 'journalEntryId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'verifiedFlag';
+    | 'validationDigest';
 
   export interface Links {
-    readonly journalEntries: SourceRegistry.ObjectSet;
+    readonly sourceRegistry: $SingleLinkAccessor<SourceRegistry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,15 +65,15 @@ export namespace IdentityJournal {
     /**
      *   property status: active
      *
-     *   display name: 'EventAction'
-     */
-    readonly eventAction: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EventTimestamp'
      */
     readonly eventTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EventType'
+     */
+    readonly eventType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,9 +89,33 @@ export namespace IdentityJournal {
     /**
      *   property status: active
      *
+     *   display name: 'JournalDigest'
+     */
+    readonly journalDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'JournalEntryId'
      */
     readonly journalEntryId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceId'
+     */
+    readonly sourceId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,12 +128,6 @@ export namespace IdentityJournal {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VerifiedFlag'
-     */
-    readonly verifiedFlag: $PropType['boolean'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +158,7 @@ export interface IdentityJournal extends $ObjectTypeDefinition {
     strictProps: IdentityJournal.StrictProps;
     requiredProps: 'journalEntryId';
     apiName: 'IdentityJournal';
-    description: 'An append-only journal recording identity events and DID-related state changes for the Kasa actor.';
+    description: 'An append-only journal recording identity events for the Kasa observatory actor.';
     displayName: 'Identity Journal';
     icon: {
       type: 'blueprint';
@@ -139,18 +167,24 @@ export interface IdentityJournal extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      journalEntries: $ObjectMetadata.Link<SourceRegistry, true>;
+      sourceRegistry: $ObjectMetadata.Link<SourceRegistry, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'journalEntryId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,15 +206,15 @@ export interface IdentityJournal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EventAction'
-       */
-      eventAction: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EventTimestamp'
        */
       eventTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EventType'
+       */
+      eventType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,9 +230,33 @@ export interface IdentityJournal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'JournalDigest'
+       */
+      journalDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'JournalEntryId'
        */
       journalEntryId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceId'
+       */
+      sourceId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,12 +269,6 @@ export interface IdentityJournal extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VerifiedFlag'
-       */
-      verifiedFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
     };
     rid: 'ri.IdentityJournal';
     status: 'ACTIVE';

@@ -2,9 +2,31 @@ export const REPO_FULL_NAME = "cloud-itonami/app-itonami-kasa" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-kasa-v1" as const;
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.kasaobservatory" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiKasa" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Kasa Measurement Observatory" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for recording public-source computing-capacity growth observations, deriving transparent growth rates, and publishing coverage-honest reports without forecasting or adjudication." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_DISPLAY_NAME = "Kasa Growth Observatory" as const;
+export const ONTOLOGY_SUMMARY = "Measurement organ ontology for recording public computing-capacity growth statistics, observations, and transparent growth-rate derivations without forecasting or adjudication." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "kasaObservatoryToRepositoryAnchor",
+    "fromObject": "ComputeCapacityCell",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "kasaObservatoryToCanonicalParent",
+    "fromObject": "ComputeCapacityCell",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 3 as const;
 export const SDK_PACKAGE_NAME = "@itonami/kasa-observatory-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -17,33 +39,33 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "Observation": "observationId",
+  "ComputeCapacityCell": "cellId",
   "GrowthSeries": "seriesId",
+  "Observation": "observationId",
   "SourceRegistry": "sourceId",
   "GrowthReport": "reportId",
-  "ComputeCapacityCell": "cellId",
   "IdentityJournal": "journalEntryId"
 } as const;
 export const ACTION_BINDINGS = {
+  "register-source": {
+    "objectType": "SourceRegistry",
+    "primaryKey": "sourceId"
+  },
   "register-observation": {
     "objectType": "Observation",
     "primaryKey": "observationId"
+  },
+  "ingest-capacity-measurement": {
+    "objectType": "ComputeCapacityCell",
+    "primaryKey": "cellId"
   },
   "register-growth-series": {
     "objectType": "GrowthSeries",
     "primaryKey": "seriesId"
   },
-  "register-source": {
-    "objectType": "SourceRegistry",
-    "primaryKey": "sourceId"
-  },
   "publish-growth-report": {
     "objectType": "GrowthReport",
     "primaryKey": "reportId"
-  },
-  "ingest-capacity-measurement": {
-    "objectType": "ComputeCapacityCell",
-    "primaryKey": "cellId"
   },
   "append-identity-event": {
     "objectType": "IdentityJournal",

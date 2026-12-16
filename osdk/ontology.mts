@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,74 +34,118 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-kasa under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objObservation = defineObject({
-  apiName: "Observation",
-  displayName: "Capacity Observation",
-  pluralDisplayName: "Capacity Observations",
-  description: "A single measured data point of public computing capacity from a registered source, recorded via the registerObservation lexicon.",
-  primaryKeyPropertyApiName: "observationId",
-  titlePropertyApiName: "observationId",
+export const objComputeCapacityCell = defineObject({
+  apiName: "ComputeCapacityCell",
+  displayName: "Compute Capacity Cell",
+  pluralDisplayName: "Compute Capacity Cells",
+  description: "A single measured data point of public computing capacity at a given time and location.",
+  primaryKeyPropertyApiName: "cellId",
+  titlePropertyApiName: "cellId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    observationId: str(),
+    cellId: str(),
     measuredCapacity: dbl(),
     measurementTimestamp: ts(),
-    coverageHonestyFlag: bool(),
-    sourceUri: str(),
-    cellId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    regionCode: str(),
+    sourceId: str(),
+    observationId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,22 +155,51 @@ export const objGrowthSeries = defineObject({
   apiName: "GrowthSeries",
   displayName: "Growth Series",
   pluralDisplayName: "Growth Serieses",
-  description: "A named series of observations tracking a specific computing-capacity metric over time, registered via the registerSeries lexicon.",
+  description: "A time-series of capacity measurements grouped by a defined growth metric or category.",
   primaryKeyPropertyApiName: "seriesId",
   titlePropertyApiName: "seriesId",
   implementsInterfaces: interfaceMapping,
   properties: {
     seriesId: str(),
     seriesName: str(),
-    derivationMethod: str(),
+    growthRate: dbl(),
     registrationTimestamp: ts(),
-    activeFlag: bool(),
+    coverageHonestyFlag: bool(),
+    cellId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objObservation = defineObject({
+  apiName: "Observation",
+  displayName: "Observation",
+  pluralDisplayName: "Observations",
+  description: "A recorded observation from a public source, serving as planning evidence without forecasting authority.",
+  primaryKeyPropertyApiName: "observationId",
+  titlePropertyApiName: "observationId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
     observationId: str(),
-    reportId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    observedValue: dbl(),
+    observationTimestamp: ts(),
+    sourceUrl: str(),
+    sourceRegistryId: str(),
+    sourceId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,7 +209,7 @@ export const objSourceRegistry = defineObject({
   apiName: "SourceRegistry",
   displayName: "Source Registry",
   pluralDisplayName: "Source Registrys",
-  description: "A registered public data source used for capacity observations, governed by the registerSource lexicon.",
+  description: "A registered public data source used for capacity measurement ingestion.",
   primaryKeyPropertyApiName: "sourceId",
   titlePropertyApiName: "sourceId",
   implementsInterfaces: interfaceMapping,
@@ -141,14 +217,16 @@ export const objSourceRegistry = defineObject({
     sourceId: str(),
     sourceName: str(),
     sourceUrl: str(),
-    reliabilityScore: dbl(),
-    ingestionEnabled: bool(),
-    observationId: str(),
-    journalEntryId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    registrationTimestamp: ts(),
+    activeFlag: bool(),
+    lexiconProjection: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -158,43 +236,24 @@ export const objGrowthReport = defineObject({
   apiName: "GrowthReport",
   displayName: "Growth Report",
   pluralDisplayName: "Growth Reports",
-  description: "A published report containing derived growth statistics from one or more series, published via the publishGrowthReport lexicon.",
+  description: "A published report deriving transparent growth statistics from registered observations and series.",
   primaryKeyPropertyApiName: "reportId",
   titlePropertyApiName: "reportId",
   implementsInterfaces: interfaceMapping,
   properties: {
     reportId: str(),
     reportTitle: str(),
-    derivedGrowthRate: dbl(),
-    publicationTimestamp: ts(),
-    forecastExclusionFlag: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objComputeCapacityCell = defineObject({
-  apiName: "ComputeCapacityCell",
-  displayName: "Compute Capacity Cell",
-  pluralDisplayName: "Compute Capacity Cells",
-  description: "A cell in the Kasa mesh representing a unit of computing capacity measurement or processing state.",
-  primaryKeyPropertyApiName: "cellId",
-  titlePropertyApiName: "cellId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    cellId: str(),
-    cellCapacity: dbl(),
-    stateMachinePhase: str(),
-    meshZone: str(),
-    lastUpdateTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    publishedTimestamp: ts(),
+    aggregateGrowthRate: dbl(),
+    reportDigest: str(),
+    seriesId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,7 +263,7 @@ export const objIdentityJournal = defineObject({
   apiName: "IdentityJournal",
   displayName: "Identity Journal",
   pluralDisplayName: "Identity Journals",
-  description: "An append-only journal recording identity events and DID-related state changes for the Kasa actor.",
+  description: "An append-only journal recording identity events for the Kasa observatory actor.",
   primaryKeyPropertyApiName: "journalEntryId",
   titlePropertyApiName: "journalEntryId",
   implementsInterfaces: interfaceMapping,
@@ -212,21 +271,25 @@ export const objIdentityJournal = defineObject({
     journalEntryId: str(),
     didIdentifier: str(),
     eventTimestamp: ts(),
-    eventAction: str(),
-    verifiedFlag: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    eventType: str(),
+    journalDigest: str(),
+    sourceId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkObservationBelongsToSeries = defineLink({
-  apiName: "observationBelongsToSeries",
+export const linkSourceProducesObservation = defineLink({
+  apiName: "sourceProducesObservation",
   one: {
-    object: objObservation,
+    object: objSourceRegistry,
     metadata: {
       apiName: "observations",
       displayName: "observations",
@@ -235,76 +298,30 @@ export const linkObservationBelongsToSeries = defineLink({
     },
   },
   toMany: {
-    object: objGrowthSeries,
+    object: objObservation,
     metadata: {
-      apiName: "series",
-      displayName: "series",
-      pluralDisplayName: "series",
+      apiName: "sourceRegistry",
+      displayName: "sourceRegistry",
+      pluralDisplayName: "sourceRegistry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "observationId",
+  manyForeignKeyProperty: "sourceId",
 });
 
-export const linkObservationDrawnFromSource = defineLink({
-  apiName: "observationDrawnFromSource",
+export const linkObservationFeedsCapacityCell = defineLink({
+  apiName: "observationFeedsCapacityCell",
   one: {
     object: objObservation,
     metadata: {
-      apiName: "observationsViaObservationDrawnFromSource",
-      displayName: "observationsViaObservationDrawnFromSource",
-      pluralDisplayName: "observationsViaObservationDrawnFromSource",
+      apiName: "capacityCells",
+      displayName: "capacityCells",
+      pluralDisplayName: "capacityCells",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSourceRegistry,
-    metadata: {
-      apiName: "source",
-      displayName: "source",
-      pluralDisplayName: "source",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "observationId",
-});
-
-export const linkReportCoversSeries = defineLink({
-  apiName: "reportCoversSeries",
-  one: {
-    object: objGrowthReport,
-    metadata: {
-      apiName: "reports",
-      displayName: "reports",
-      pluralDisplayName: "reports",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objGrowthSeries,
-    metadata: {
-      apiName: "seriesRef3",
-      displayName: "seriesRef3",
-      pluralDisplayName: "seriesRef3",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "reportId",
-});
-
-export const linkCellHoldsObservation = defineLink({
-  apiName: "cellHoldsObservation",
-  one: {
     object: objComputeCapacityCell,
-    metadata: {
-      apiName: "cells",
-      displayName: "cells",
-      pluralDisplayName: "cells",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objObservation,
     metadata: {
       apiName: "observation",
       displayName: "observation",
@@ -312,13 +329,59 @@ export const linkCellHoldsObservation = defineLink({
       visibility: "NORMAL",
     },
   },
+  manyForeignKeyProperty: "observationId",
+});
+
+export const linkCapacityCellBelongsToSeries = defineLink({
+  apiName: "capacityCellBelongsToSeries",
+  one: {
+    object: objComputeCapacityCell,
+    metadata: {
+      apiName: "seriesMembers",
+      displayName: "seriesMembers",
+      pluralDisplayName: "seriesMembers",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objGrowthSeries,
+    metadata: {
+      apiName: "growthSeries",
+      displayName: "growthSeries",
+      pluralDisplayName: "growthSeries",
+      visibility: "NORMAL",
+    },
+  },
   manyForeignKeyProperty: "cellId",
 });
 
-export const linkJournalRecordsIdentity = defineLink({
-  apiName: "journalRecordsIdentity",
+export const linkSeriesInformsReport = defineLink({
+  apiName: "seriesInformsReport",
   one: {
-    object: objIdentityJournal,
+    object: objGrowthSeries,
+    metadata: {
+      apiName: "includedSeries",
+      displayName: "includedSeries",
+      pluralDisplayName: "includedSeries",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objGrowthReport,
+    metadata: {
+      apiName: "growthReport",
+      displayName: "growthReport",
+      pluralDisplayName: "growthReport",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "seriesId",
+});
+
+export const linkIdentityJournalAuthoredBySource = defineLink({
+  apiName: "identityJournalAuthoredBySource",
+  one: {
+    object: objSourceRegistry,
     metadata: {
       apiName: "journalEntries",
       displayName: "journalEntries",
@@ -327,46 +390,73 @@ export const linkJournalRecordsIdentity = defineLink({
     },
   },
   toMany: {
-    object: objSourceRegistry,
+    object: objIdentityJournal,
     metadata: {
-      apiName: "sourceRef5",
-      displayName: "sourceRef5",
-      pluralDisplayName: "sourceRef5",
+      apiName: "sourceRegistry",
+      displayName: "sourceRegistry",
+      pluralDisplayName: "sourceRegistry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "journalEntryId",
+  manyForeignKeyProperty: "sourceId",
 });
 
-export const actionRegisterObservation = defineCreateObjectAction({
-  objectType: objObservation,
-  apiName: "register-observation",
-  displayName: "Register Observation",
-  description: "Creates a new capacity observation record from a registered public source, enforcing coverage-honesty validation.",
-  status: "active",
-  parameterConfiguration: {
-    observationId: reqStr(),
-    measuredCapacity: reqDbl(),
-    measurementTimestamp: reqTs(),
-    coverageHonestyFlag: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kasaObservatoryToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "kasaObservatoryGovernedRecords",
+      displayName: "kasaObservatoryGovernedRecords",
+      pluralDisplayName: "kasaObservatoryGovernedRecords",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objComputeCapacityCell,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const actionRegisterGrowthSeries = defineCreateObjectAction({
-  objectType: objGrowthSeries,
-  apiName: "register-growth-series",
-  displayName: "Register Growth Series",
-  description: "Registers a new named series for tracking computing-capacity metrics over time.",
+export const linkToCanonicalParent = defineLink({
+  apiName: "kasaObservatoryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kasaObservatoryDomainItems",
+      displayName: "kasaObservatoryDomainItems",
+      pluralDisplayName: "kasaObservatoryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objComputeCapacityCell,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterSource = defineCreateObjectAction({
+  objectType: objSourceRegistry,
+  apiName: "register-source",
+  displayName: "Register Source",
+  description: "Register a new public data source for capacity measurement ingestion.",
   status: "active",
   parameterConfiguration: {
-    seriesId: reqStr(),
-    seriesName: reqStr(),
-    derivationMethod: reqStr(),
+    sourceId: reqStr(),
+    sourceName: reqStr(),
+    sourceUrl: reqStr(),
     registrationTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -376,36 +466,17 @@ export const actionRegisterGrowthSeries = defineCreateObjectAction({
   },
 });
 
-export const actionRegisterSource = defineCreateObjectAction({
-  objectType: objSourceRegistry,
-  apiName: "register-source",
-  displayName: "Register Source",
-  description: "Adds a new public data source to the registry for observation ingestion.",
+export const actionRegisterObservation = defineCreateObjectAction({
+  objectType: objObservation,
+  apiName: "register-observation",
+  displayName: "Register Observation",
+  description: "Record a new observation from a registered public source.",
   status: "active",
   parameterConfiguration: {
-    sourceId: reqStr(),
-    sourceName: reqStr(),
+    observationId: reqStr(),
+    observedValue: reqDbl(),
+    observationTimestamp: reqTs(),
     sourceUrl: reqStr(),
-    reliabilityScore: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPublishGrowthReport = defineCreateObjectAction({
-  objectType: objGrowthReport,
-  apiName: "publish-growth-report",
-  displayName: "Publish Growth Report",
-  description: "Derives and publishes a growth statistics report from linked series, with forecast exclusion enforced.",
-  status: "active",
-  parameterConfiguration: {
-    reportId: reqStr(),
-    reportTitle: reqStr(),
-    derivedGrowthRate: reqDbl(),
-    publicationTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -418,13 +489,51 @@ export const actionIngestCapacityMeasurement = defineCreateObjectAction({
   objectType: objComputeCapacityCell,
   apiName: "ingest-capacity-measurement",
   displayName: "Ingest Capacity Measurement",
-  description: "Updates a compute capacity cell with a new measurement value, respecting mesh placement and state machine constraints.",
+  description: "Ingest a new compute capacity measurement from an observation.",
   status: "active",
   parameterConfiguration: {
     cellId: reqStr(),
-    cellCapacity: reqDbl(),
-    stateMachinePhase: reqStr(),
-    meshZone: reqStr(),
+    measuredCapacity: reqDbl(),
+    measurementTimestamp: reqTs(),
+    regionCode: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRegisterGrowthSeries = defineCreateObjectAction({
+  objectType: objGrowthSeries,
+  apiName: "register-growth-series",
+  displayName: "Register Growth Series",
+  description: "Register a new growth series grouping capacity measurements.",
+  status: "active",
+  parameterConfiguration: {
+    seriesId: reqStr(),
+    seriesName: reqStr(),
+    growthRate: reqDbl(),
+    registrationTimestamp: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPublishGrowthReport = defineCreateObjectAction({
+  objectType: objGrowthReport,
+  apiName: "publish-growth-report",
+  displayName: "Publish Growth Report",
+  description: "Publish a transparent growth report derived from registered series.",
+  status: "active",
+  parameterConfiguration: {
+    reportId: reqStr(),
+    reportTitle: reqStr(),
+    publishedTimestamp: reqTs(),
+    aggregateGrowthRate: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -437,13 +546,13 @@ export const actionAppendIdentityEvent = defineCreateObjectAction({
   objectType: objIdentityJournal,
   apiName: "append-identity-event",
   displayName: "Append Identity Event",
-  description: "Appends a new identity event to the journal, verifying DID consistency before recording.",
+  description: "Append a new identity event to the Kasa observatory journal.",
   status: "active",
   parameterConfiguration: {
     journalEntryId: reqStr(),
     didIdentifier: reqStr(),
     eventTimestamp: reqTs(),
-    eventAction: reqStr(),
+    eventType: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

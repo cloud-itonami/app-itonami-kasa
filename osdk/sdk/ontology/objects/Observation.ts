@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GrowthSeries } from './GrowthSeries.js';
 import type { SourceRegistry } from './SourceRegistry.js';
 import type { ComputeCapacityCell } from './ComputeCapacityCell.js';
 import type {
@@ -19,38 +18,34 @@ import type {
 
 export namespace Observation {
   export type PropertyKeys =
-    | 'cellId'
-    | 'coverageHonestyFlag'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'measuredCapacity'
-    | 'measurementTimestamp'
     | 'observationId'
-    | 'sourceUri'
+    | 'observationTimestamp'
+    | 'observedValue'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceId'
+    | 'sourceRegistryId'
+    | 'sourceUrl'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly observation: $SingleLinkAccessor<ComputeCapacityCell>;
-    readonly observations: GrowthSeries.ObjectSet;
-    readonly observationsViaObservationDrawnFromSource: SourceRegistry.ObjectSet;
+    readonly capacityCells: ComputeCapacityCell.ObjectSet;
+    readonly sourceRegistry: $SingleLinkAccessor<SourceRegistry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CellId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cellId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CoverageHonestyFlag'
-     */
-    readonly coverageHonestyFlag: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,27 +73,51 @@ export namespace Observation {
     /**
      *   property status: active
      *
-     *   display name: 'MeasuredCapacity'
-     */
-    readonly measuredCapacity: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'MeasurementTimestamp'
-     */
-    readonly measurementTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ObservationId'
      */
     readonly observationId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'SourceUri'
+     *   display name: 'ObservationTimestamp'
      */
-    readonly sourceUri: $PropType['string'] | undefined;
+    readonly observationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ObservedValue'
+     */
+    readonly observedValue: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceId'
+     */
+    readonly sourceId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceRegistryId'
+     */
+    readonly sourceRegistryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceUrl'
+     */
+    readonly sourceUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,8 +160,8 @@ export interface Observation extends $ObjectTypeDefinition {
     strictProps: Observation.StrictProps;
     requiredProps: 'observationId';
     apiName: 'Observation';
-    description: 'A single measured data point of public computing capacity from a registered source, recorded via the registerObservation lexicon.';
-    displayName: 'Capacity Observation';
+    description: 'A recorded observation from a public source, serving as planning evidence without forecasting authority.';
+    displayName: 'Observation';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -150,15 +169,14 @@ export interface Observation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      observation: $ObjectMetadata.Link<ComputeCapacityCell, false>;
-      observations: $ObjectMetadata.Link<GrowthSeries, true>;
-      observationsViaObservationDrawnFromSource: $ObjectMetadata.Link<SourceRegistry, true>;
+      capacityCells: $ObjectMetadata.Link<ComputeCapacityCell, true>;
+      sourceRegistry: $ObjectMetadata.Link<SourceRegistry, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'observationId';
@@ -167,15 +185,9 @@ export interface Observation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CellId'
+       *   display name: 'CanonicalTargetId'
        */
-      cellId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CoverageHonestyFlag'
-       */
-      coverageHonestyFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,27 +215,51 @@ export interface Observation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MeasuredCapacity'
-       */
-      measuredCapacity: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'MeasurementTimestamp'
-       */
-      measurementTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ObservationId'
        */
       observationId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceUri'
+       *   display name: 'ObservationTimestamp'
        */
-      sourceUri: $PropertyDef<'string', 'nullable', 'single'>;
+      observationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ObservedValue'
+       */
+      observedValue: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceId'
+       */
+      sourceId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceRegistryId'
+       */
+      sourceRegistryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceUrl'
+       */
+      sourceUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
