@@ -2,6 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { Observation } from './Observation.js';
+import type { GrowthSeries } from './GrowthSeries.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +20,36 @@ import type {
 
 export namespace ComputeCapacityCell {
   export type PropertyKeys =
-    | 'cellCapacity'
+    | 'canonicalTargetId'
     | 'cellId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastUpdateTimestamp'
-    | 'meshZone'
-    | 'stateMachinePhase'
+    | 'measuredCapacity'
+    | 'measurementTimestamp'
+    | 'observationId'
+    | 'ontologyVerificationState'
+    | 'regionCode'
+    | 'repositoryAnchorId'
+    | 'sourceId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly cells: Observation.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly observation: $SingleLinkAccessor<Observation>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly seriesMembers: GrowthSeries.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CellCapacity'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cellCapacity: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +83,45 @@ export namespace ComputeCapacityCell {
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdateTimestamp'
+     *   display name: 'MeasuredCapacity'
      */
-    readonly lastUpdateTimestamp: $PropType['timestamp'] | undefined;
+    readonly measuredCapacity: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MeshZone'
+     *   display name: 'MeasurementTimestamp'
      */
-    readonly meshZone: $PropType['string'] | undefined;
+    readonly measurementTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StateMachinePhase'
+     *   display name: 'ObservationId'
      */
-    readonly stateMachinePhase: $PropType['string'] | undefined;
+    readonly observationId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegionCode'
+     */
+    readonly regionCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceId'
+     */
+    readonly sourceId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +164,7 @@ export interface ComputeCapacityCell extends $ObjectTypeDefinition {
     strictProps: ComputeCapacityCell.StrictProps;
     requiredProps: 'cellId';
     apiName: 'ComputeCapacityCell';
-    description: 'A cell in the Kasa mesh representing a unit of computing capacity measurement or processing state.';
+    description: 'A single measured data point of public computing capacity at a given time and location.';
     displayName: 'Compute Capacity Cell';
     icon: {
       type: 'blueprint';
@@ -139,13 +173,16 @@ export interface ComputeCapacityCell extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      cells: $ObjectMetadata.Link<Observation, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      observation: $ObjectMetadata.Link<Observation, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      seriesMembers: $ObjectMetadata.Link<GrowthSeries, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'cellId';
@@ -154,9 +191,9 @@ export interface ComputeCapacityCell extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CellCapacity'
+       *   display name: 'CanonicalTargetId'
        */
-      cellCapacity: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +227,45 @@ export interface ComputeCapacityCell extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdateTimestamp'
+       *   display name: 'MeasuredCapacity'
        */
-      lastUpdateTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      measuredCapacity: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MeshZone'
+       *   display name: 'MeasurementTimestamp'
        */
-      meshZone: $PropertyDef<'string', 'nullable', 'single'>;
+      measurementTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StateMachinePhase'
+       *   display name: 'ObservationId'
        */
-      stateMachinePhase: $PropertyDef<'string', 'nullable', 'single'>;
+      observationId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegionCode'
+       */
+      regionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceId'
+       */
+      sourceId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

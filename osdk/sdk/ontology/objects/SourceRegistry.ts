@@ -18,14 +18,16 @@ import type {
 
 export namespace SourceRegistry {
   export type PropertyKeys =
+    | 'activeFlag'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'ingestionEnabled'
-    | 'journalEntryId'
-    | 'observationId'
-    | 'reliabilityScore'
+    | 'lexiconProjection'
+    | 'ontologyVerificationState'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
     | 'sourceId'
     | 'sourceName'
     | 'sourceUrl'
@@ -33,11 +35,23 @@ export namespace SourceRegistry {
     | 'validationDigest';
 
   export interface Links {
-    readonly source: $SingleLinkAccessor<Observation>;
-    readonly sourceRef5: $SingleLinkAccessor<IdentityJournal>;
+    readonly journalEntries: IdentityJournal.ObjectSet;
+    readonly observations: Observation.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ActiveFlag'
+     */
+    readonly activeFlag: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -65,27 +79,27 @@ export namespace SourceRegistry {
     /**
      *   property status: active
      *
-     *   display name: 'IngestionEnabled'
+     *   display name: 'LexiconProjection'
      */
-    readonly ingestionEnabled: $PropType['boolean'] | undefined;
+    readonly lexiconProjection: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'JournalEntryId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly journalEntryId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObservationId'
+     *   display name: 'RegistrationTimestamp'
      */
-    readonly observationId: $PropType['string'] | undefined;
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReliabilityScore'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly reliabilityScore: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +160,7 @@ export interface SourceRegistry extends $ObjectTypeDefinition {
     strictProps: SourceRegistry.StrictProps;
     requiredProps: 'sourceId';
     apiName: 'SourceRegistry';
-    description: 'A registered public data source used for capacity observations, governed by the registerSource lexicon.';
+    description: 'A registered public data source used for capacity measurement ingestion.';
     displayName: 'Source Registry';
     icon: {
       type: 'blueprint';
@@ -155,19 +169,31 @@ export interface SourceRegistry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      source: $ObjectMetadata.Link<Observation, false>;
-      sourceRef5: $ObjectMetadata.Link<IdentityJournal, false>;
+      journalEntries: $ObjectMetadata.Link<IdentityJournal, true>;
+      observations: $ObjectMetadata.Link<Observation, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'sourceId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ActiveFlag'
+       */
+      activeFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,27 +221,27 @@ export interface SourceRegistry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IngestionEnabled'
+       *   display name: 'LexiconProjection'
        */
-      ingestionEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lexiconProjection: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'JournalEntryId'
+       *   display name: 'OntologyVerificationState'
        */
-      journalEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObservationId'
+       *   display name: 'RegistrationTimestamp'
        */
-      observationId: $PropertyDef<'string', 'nullable', 'single'>;
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReliabilityScore'
+       *   display name: 'RepositoryAnchorId'
        */
-      reliabilityScore: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

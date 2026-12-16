@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerSource {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    activeFlag: {
+      displayName: 'ActiveFlag';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,29 +47,29 @@ export namespace registerSource {
       nullable: false;
       type: 'string';
     };
-    ingestionEnabled: {
-      displayName: 'IngestionEnabled';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    journalEntryId: {
-      displayName: 'JournalEntryId';
+    lexiconProjection: {
+      displayName: 'LexiconProjection';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    observationId: {
-      displayName: 'ObservationId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    reliabilityScore: {
-      displayName: 'ReliabilityScore';
+    registrationTimestamp: {
+      displayName: 'RegistrationTimestamp';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     sourceId: {
       displayName: 'SourceId';
@@ -92,9 +104,13 @@ export namespace registerSource {
   };
 
   /**
-   * Adds a new public data source to the registry for observation ingestion.
+   * Register a new public data source for capacity measurement ingestion.
    */
   export interface Params {
+    readonly activeFlag?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -103,13 +119,13 @@ export namespace registerSource {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly ingestionEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly lexiconProjection?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly journalEntryId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly observationId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly registrationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly reliabilityScore: ActionParam.PrimitiveType<'double'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sourceId: ActionParam.PrimitiveType<'string'>;
 
@@ -125,7 +141,7 @@ export namespace registerSource {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Adds a new public data source to the registry for observation ingestion.
+     * Register a new public data source for capacity measurement ingestion.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerSource.Params,
@@ -140,20 +156,22 @@ export namespace registerSource {
 }
 
 /**
- * Adds a new public data source to the registry for observation ingestion.
+ * Register a new public data source for capacity measurement ingestion.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"boolean">} [activeFlag]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [ingestionEnabled]
- * @param {ActionParam.PrimitiveType<"string">} [journalEntryId]
- * @param {ActionParam.PrimitiveType<"string">} [observationId]
- * @param {ActionParam.PrimitiveType<"double">} reliabilityScore
+ * @param {ActionParam.PrimitiveType<"string">} [lexiconProjection]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} registrationTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} sourceId
  * @param {ActionParam.PrimitiveType<"string">} sourceName
  * @param {ActionParam.PrimitiveType<"string">} sourceUrl
@@ -163,7 +181,7 @@ export namespace registerSource {
 export interface registerSource extends ActionDefinition<registerSource.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerSource';
-    description: 'Adds a new public data source to the registry for observation ingestion.';
+    description: 'Register a new public data source for capacity measurement ingestion.';
     displayName: 'Register Source';
     modifiedEntities: {
       SourceRegistry: {

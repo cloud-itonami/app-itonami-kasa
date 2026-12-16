@@ -6,117 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-kasa")
   (:iri-base "https://itonami.cloud/ns/kasa-observatory#")
-
-  (class :kasa-observatory/Observation
-    (:extends [:kotoba/Resource])
-    (:implements [:kasa-observatory/DomainGovernedArtifact])
-    (:primary-key :kasa-observatory/observationId)
-    (:required [:kasa-observatory/observationId :kasa-observatory/measuredCapacity :kasa-observatory/measurementTimestamp :kasa-observatory/coverageHonestyFlag :kasa-observatory/sourceUri :kasa-observatory/cellId])
-    (:invariant "observation.coverageHonestyFlag == true AND observation.sourceUri != null")
-    (:meaning "Enforces that every observation is linked to a registered source and carries a coverage-honesty flag before acceptance."))
-
-  (class :kasa-observatory/GrowthSeries
-    (:extends [:kotoba/Resource])
-    (:implements [:kasa-observatory/DomainGovernedArtifact])
-    (:primary-key :kasa-observatory/seriesId)
-    (:required [:kasa-observatory/seriesId :kasa-observatory/seriesName :kasa-observatory/derivationMethod :kasa-observatory/registrationTimestamp :kasa-observatory/activeFlag :kasa-observatory/observationId :kasa-observatory/reportId])
-    (:invariant "growthReport.forecastExclusionFlag == true")
-    (:meaning "Guarantees that no growth report contains predictive or adjudicative content."))
-
-  (class :kasa-observatory/SourceRegistry
-    (:extends [:kotoba/Resource])
-    (:implements [:kasa-observatory/DomainGovernedArtifact])
-    (:primary-key :kasa-observatory/sourceId)
-    (:required [:kasa-observatory/sourceId :kasa-observatory/sourceName :kasa-observatory/sourceUrl :kasa-observatory/reliabilityScore :kasa-observatory/ingestionEnabled :kasa-observatory/observationId :kasa-observatory/journalEntryId])
-    (:invariant "sourceRegistry.ingestionEnabled == true IMPLIES sourceRegistry.reliabilityScore >= 0.8")
-    (:meaning "Ensures live ingestion is only enabled for sources that pass operator and Council gates."))
-
-  (class :kasa-observatory/GrowthReport
-    (:extends [:kotoba/Resource])
-    (:implements [:kasa-observatory/DomainGovernedArtifact])
-    (:primary-key :kasa-observatory/reportId)
-    (:required [:kasa-observatory/reportId :kasa-observatory/reportTitle :kasa-observatory/derivedGrowthRate :kasa-observatory/publicationTimestamp :kasa-observatory/forecastExclusionFlag])
-    (:invariant "computeCapacityCell.meshZone IN {'edge', 'zone'}")
-    (:meaning "Constrains compute capacity cells to valid mesh zones as defined in the Kasa mesh configuration."))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :kasa-observatory/ComputeCapacityCell
     (:extends [:kotoba/Resource])
-    (:implements [:kasa-observatory/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kasa-observatory/cellId)
-    (:required [:kasa-observatory/cellId :kasa-observatory/cellCapacity :kasa-observatory/stateMachinePhase :kasa-observatory/meshZone :kasa-observatory/lastUpdateTimestamp])
-    (:invariant "FORALL e IN identityJournal: e.eventTimestamp <= NOW() AND NOT (e.eventTimestamp > NOW())")
-    (:meaning "Prevents modification of existing identity journal entries after they are recorded."))
+    (:required [:kasa-observatory/cellId :kasa-observatory/measuredCapacity :kasa-observatory/measurementTimestamp :kasa-observatory/regionCode :kasa-observatory/sourceId :kasa-observatory/observationId])
+    (:invariant "sourceId must resolve to a SourceRegistry with activeFlag=true at measurementTimestamp")
+    (:meaning "Enforces that every ComputeCapacityCell must have a valid sourceId referencing an active SourceRegistry entry."))
+
+  (class :kasa-observatory/GrowthSeries
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kasa-observatory/seriesId)
+    (:required [:kasa-observatory/seriesId :kasa-observatory/seriesName :kasa-observatory/growthRate :kasa-observatory/registrationTimestamp :kasa-observatory/coverageHonestyFlag :kasa-observatory/cellId])
+    (:invariant "growthRate must be derivable from at least two ComputeCapacityCell measurements with distinct measurementTimestamps")
+    (:meaning "Ensures GrowthSeries growthRate is computed only from registered observations, never forecasted."))
+
+  (class :kasa-observatory/Observation
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kasa-observatory/observationId)
+    (:required [:kasa-observatory/observationId :kasa-observatory/observedValue :kasa-observatory/observationTimestamp :kasa-observatory/sourceUrl :kasa-observatory/sourceRegistryId :kasa-observatory/sourceId])
+    (:invariant "egressPermitted must be false unless explicitly authorized by operator gate")
+    (:meaning "Enforces Green-Cross ADR-2608130100 egress constraints on published artifacts."))
+
+  (class :kasa-observatory/SourceRegistry
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kasa-observatory/sourceId)
+    (:required [:kasa-observatory/sourceId :kasa-observatory/sourceName :kasa-observatory/sourceUrl :kasa-observatory/registrationTimestamp :kasa-observatory/activeFlag :kasa-observatory/lexiconProjection])
+    (:invariant "coverageHonestyFlag must be true on all GrowthSeries; observations must not contain forecasted values")
+    (:meaning "Guarantees that all observations maintain coverage-honesty planning evidence constraints."))
+
+  (class :kasa-observatory/GrowthReport
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kasa-observatory/reportId)
+    (:required [:kasa-observatory/reportId :kasa-observatory/reportTitle :kasa-observatory/publishedTimestamp :kasa-observatory/aggregateGrowthRate :kasa-observatory/reportDigest :kasa-observatory/seriesId])
+    (:invariant "journalEntryId must be monotonically increasing and no prior entry may be modified")
+    (:meaning "Ensures the IdentityJournal is append-only with no mutation or deletion of prior entries."))
 
   (class :kasa-observatory/IdentityJournal
     (:extends [:kotoba/Resource])
-    (:implements [:kasa-observatory/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kasa-observatory/journalEntryId)
-    (:required [:kasa-observatory/journalEntryId :kasa-observatory/didIdentifier :kasa-observatory/eventTimestamp :kasa-observatory/eventAction :kasa-observatory/verifiedFlag])
+    (:required [:kasa-observatory/journalEntryId :kasa-observatory/didIdentifier :kasa-observatory/eventTimestamp :kasa-observatory/eventType :kasa-observatory/journalDigest :kasa-observatory/sourceId])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An append-only journal recording identity events and DID-related state changes for the Kasa actor."))
+    (:meaning "An append-only journal recording identity events for the Kasa observatory actor."))
 
-  (relation :kasa-observatory/observationBelongsToSeries
-    (:from :kasa-observatory/Observation)
-    (:to :kasa-observatory/GrowthSeries)
-    (:foreign-key :kasa-observatory/observationId))
-
-  (relation :kasa-observatory/observationDrawnFromSource
-    (:from :kasa-observatory/Observation)
-    (:to :kasa-observatory/SourceRegistry)
-    (:foreign-key :kasa-observatory/observationId))
-
-  (relation :kasa-observatory/reportCoversSeries
-    (:from :kasa-observatory/GrowthReport)
-    (:to :kasa-observatory/GrowthSeries)
-    (:foreign-key :kasa-observatory/reportId))
-
-  (relation :kasa-observatory/cellHoldsObservation
-    (:from :kasa-observatory/ComputeCapacityCell)
+  (relation :kasa-observatory/sourceProducesObservation
+    (:from :kasa-observatory/SourceRegistry)
     (:to :kasa-observatory/Observation)
+    (:foreign-key :kasa-observatory/sourceId))
+
+  (relation :kasa-observatory/observationFeedsCapacityCell
+    (:from :kasa-observatory/Observation)
+    (:to :kasa-observatory/ComputeCapacityCell)
+    (:foreign-key :kasa-observatory/observationId))
+
+  (relation :kasa-observatory/capacityCellBelongsToSeries
+    (:from :kasa-observatory/ComputeCapacityCell)
+    (:to :kasa-observatory/GrowthSeries)
     (:foreign-key :kasa-observatory/cellId))
 
-  (relation :kasa-observatory/journalRecordsIdentity
-    (:from :kasa-observatory/IdentityJournal)
-    (:to :kasa-observatory/SourceRegistry)
-    (:foreign-key :kasa-observatory/journalEntryId))
+  (relation :kasa-observatory/seriesInformsReport
+    (:from :kasa-observatory/GrowthSeries)
+    (:to :kasa-observatory/GrowthReport)
+    (:foreign-key :kasa-observatory/seriesId))
 
-  (action :kasa-observatory/register-observation
-    (:target :kasa-observatory/Observation)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Creates a new capacity observation record from a registered public source, enforcing coverage-honesty validation."))
+  (relation :kasa-observatory/identityJournalAuthoredBySource
+    (:from :kasa-observatory/SourceRegistry)
+    (:to :kasa-observatory/IdentityJournal)
+    (:foreign-key :kasa-observatory/sourceId))
 
-  (action :kasa-observatory/register-growth-series
-    (:target :kasa-observatory/GrowthSeries)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Registers a new named series for tracking computing-capacity metrics over time."))
+  (cross-relation :kasa-observatory/kasaObservatoryToRepositoryAnchor
+    (:from :kasa-observatory/ComputeCapacityCell)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kasa-observatory/repositoryAnchorId))
+
+  (cross-relation :kasa-observatory/kasaObservatoryToCanonicalParent
+    (:from :kasa-observatory/ComputeCapacityCell)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kasa-observatory/canonicalTargetId))
 
   (action :kasa-observatory/register-source
     (:target :kasa-observatory/SourceRegistry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Adds a new public data source to the registry for observation ingestion."))
+    (:meaning "Register a new public data source for capacity measurement ingestion."))
 
-  (action :kasa-observatory/publish-growth-report
-    (:target :kasa-observatory/GrowthReport)
+  (action :kasa-observatory/register-observation
+    (:target :kasa-observatory/Observation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Derives and publishes a growth statistics report from linked series, with forecast exclusion enforced."))
+    (:meaning "Record a new observation from a registered public source."))
 
   (action :kasa-observatory/ingest-capacity-measurement
     (:target :kasa-observatory/ComputeCapacityCell)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Updates a compute capacity cell with a new measurement value, respecting mesh placement and state machine constraints."))
+    (:meaning "Ingest a new compute capacity measurement from an observation."))
+
+  (action :kasa-observatory/register-growth-series
+    (:target :kasa-observatory/GrowthSeries)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new growth series grouping capacity measurements."))
+
+  (action :kasa-observatory/publish-growth-report
+    (:target :kasa-observatory/GrowthReport)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Publish a transparent growth report derived from registered series."))
 
   (action :kasa-observatory/append-identity-event
     (:target :kasa-observatory/IdentityJournal)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Appends a new identity event to the journal, verifying DID consistency before recording."))
+    (:meaning "Append a new identity event to the Kasa observatory journal."))
 
 )

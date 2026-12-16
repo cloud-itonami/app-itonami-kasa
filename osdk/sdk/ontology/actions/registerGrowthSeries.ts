@@ -11,8 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerGrowthSeries {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    activeFlag: {
-      displayName: 'ActiveFlag';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    cellId: {
+      displayName: 'CellId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    coverageHonestyFlag: {
+      displayName: 'CoverageHonestyFlag';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -22,12 +34,6 @@ export namespace registerGrowthSeries {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    derivationMethod: {
-      displayName: 'DerivationMethod';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,8 +53,14 @@ export namespace registerGrowthSeries {
       nullable: false;
       type: 'string';
     };
-    observationId: {
-      displayName: 'ObservationId';
+    growthRate: {
+      displayName: 'GrowthRate';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -59,8 +71,8 @@ export namespace registerGrowthSeries {
       nullable: false;
       type: 'timestamp';
     };
-    reportId: {
-      displayName: 'ReportId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -92,14 +104,16 @@ export namespace registerGrowthSeries {
   };
 
   /**
-   * Registers a new named series for tracking computing-capacity metrics over time.
+   * Register a new growth series grouping capacity measurements.
    */
   export interface Params {
-    readonly activeFlag?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly cellId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly coverageHonestyFlag?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly derivationMethod: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -107,11 +121,13 @@ export namespace registerGrowthSeries {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly observationId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly growthRate: ActionParam.PrimitiveType<'double'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly registrationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly reportId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly seriesId: ActionParam.PrimitiveType<'string'>;
 
@@ -125,7 +141,7 @@ export namespace registerGrowthSeries {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new named series for tracking computing-capacity metrics over time.
+     * Register a new growth series grouping capacity measurements.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerGrowthSeries.Params,
@@ -140,21 +156,23 @@ export namespace registerGrowthSeries {
 }
 
 /**
- * Registers a new named series for tracking computing-capacity metrics over time.
+ * Register a new growth series grouping capacity measurements.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} [activeFlag]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [cellId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [coverageHonestyFlag]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} derivationMethod
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [observationId]
+ * @param {ActionParam.PrimitiveType<"double">} growthRate
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} registrationTimestamp
- * @param {ActionParam.PrimitiveType<"string">} [reportId]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} seriesId
  * @param {ActionParam.PrimitiveType<"string">} seriesName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -163,7 +181,7 @@ export namespace registerGrowthSeries {
 export interface registerGrowthSeries extends ActionDefinition<registerGrowthSeries.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerGrowthSeries';
-    description: 'Registers a new named series for tracking computing-capacity metrics over time.';
+    description: 'Register a new growth series grouping capacity measurements.';
     displayName: 'Register Growth Series';
     modifiedEntities: {
       GrowthSeries: {

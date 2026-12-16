@@ -11,17 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerObservation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    cellId: {
-      displayName: 'CellId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
-    };
-    coverageHonestyFlag: {
-      displayName: 'CoverageHonestyFlag';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,28 +41,52 @@ export namespace registerObservation {
       nullable: false;
       type: 'string';
     };
-    measuredCapacity: {
-      displayName: 'MeasuredCapacity';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    measurementTimestamp: {
-      displayName: 'MeasurementTimestamp';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
     observationId: {
       displayName: 'ObservationId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    sourceUri: {
-      displayName: 'SourceUri';
+    observationTimestamp: {
+      displayName: 'ObservationTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    observedValue: {
+      displayName: 'ObservedValue';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceId: {
+      displayName: 'SourceId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceRegistryId: {
+      displayName: 'SourceRegistryId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceUrl: {
+      displayName: 'SourceUrl';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -86,12 +104,10 @@ export namespace registerObservation {
   };
 
   /**
-   * Creates a new capacity observation record from a registered public source, enforcing coverage-honesty validation.
+   * Record a new observation from a registered public source.
    */
   export interface Params {
-    readonly cellId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly coverageHonestyFlag: ActionParam.PrimitiveType<'boolean'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +117,21 @@ export namespace registerObservation {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly measuredCapacity: ActionParam.PrimitiveType<'double'>;
-
-    readonly measurementTimestamp: ActionParam.PrimitiveType<'timestamp'>;
-
     readonly observationId: ActionParam.PrimitiveType<'string'>;
 
-    readonly sourceUri?: ActionParam.PrimitiveType<'string'> | null;
+    readonly observationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly observedValue: ActionParam.PrimitiveType<'double'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceRegistryId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceUrl: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace registerObservation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new capacity observation record from a registered public source, enforcing coverage-honesty validation.
+     * Record a new observation from a registered public source.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerObservation.Params,
@@ -132,29 +156,32 @@ export namespace registerObservation {
 }
 
 /**
- * Creates a new capacity observation record from a registered public source, enforcing coverage-honesty validation.
+ * Record a new observation from a registered public source.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [cellId]
- * @param {ActionParam.PrimitiveType<"boolean">} coverageHonestyFlag
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} measuredCapacity
- * @param {ActionParam.PrimitiveType<"timestamp">} measurementTimestamp
  * @param {ActionParam.PrimitiveType<"string">} observationId
- * @param {ActionParam.PrimitiveType<"string">} [sourceUri]
+ * @param {ActionParam.PrimitiveType<"timestamp">} observationTimestamp
+ * @param {ActionParam.PrimitiveType<"double">} observedValue
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [sourceId]
+ * @param {ActionParam.PrimitiveType<"string">} [sourceRegistryId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceUrl
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerObservation extends ActionDefinition<registerObservation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerObservation';
-    description: 'Creates a new capacity observation record from a registered public source, enforcing coverage-honesty validation.';
+    description: 'Record a new observation from a registered public source.';
     displayName: 'Register Observation';
     modifiedEntities: {
       Observation: {

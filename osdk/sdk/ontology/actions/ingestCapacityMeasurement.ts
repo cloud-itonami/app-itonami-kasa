@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ingestCapacityMeasurement {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    cellCapacity: {
-      displayName: 'CellCapacity';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
     cellId: {
       displayName: 'CellId';
@@ -47,22 +47,46 @@ export namespace ingestCapacityMeasurement {
       nullable: false;
       type: 'string';
     };
-    lastUpdateTimestamp: {
-      displayName: 'LastUpdateTimestamp';
+    measuredCapacity: {
+      displayName: 'MeasuredCapacity';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
+      type: 'double';
+    };
+    measurementTimestamp: {
+      displayName: 'MeasurementTimestamp';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
     };
-    meshZone: {
-      displayName: 'MeshZone';
+    observationId: {
+      displayName: 'ObservationId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    regionCode: {
+      displayName: 'RegionCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    stateMachinePhase: {
-      displayName: 'StateMachinePhase';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceId: {
+      displayName: 'SourceId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,10 +104,10 @@ export namespace ingestCapacityMeasurement {
   };
 
   /**
-   * Updates a compute capacity cell with a new measurement value, respecting mesh placement and state machine constraints.
+   * Ingest a new compute capacity measurement from an observation.
    */
   export interface Params {
-    readonly cellCapacity: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly cellId: ActionParam.PrimitiveType<'string'>;
 
@@ -95,11 +119,19 @@ export namespace ingestCapacityMeasurement {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastUpdateTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly measuredCapacity: ActionParam.PrimitiveType<'double'>;
 
-    readonly meshZone: ActionParam.PrimitiveType<'string'>;
+    readonly measurementTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly stateMachinePhase: ActionParam.PrimitiveType<'string'>;
+    readonly observationId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly regionCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace ingestCapacityMeasurement {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Updates a compute capacity cell with a new measurement value, respecting mesh placement and state machine constraints.
+     * Ingest a new compute capacity measurement from an observation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ingestCapacityMeasurement.Params,
@@ -124,28 +156,32 @@ export namespace ingestCapacityMeasurement {
 }
 
 /**
- * Updates a compute capacity cell with a new measurement value, respecting mesh placement and state machine constraints.
+ * Ingest a new compute capacity measurement from an observation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} cellCapacity
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} cellId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdateTimestamp]
- * @param {ActionParam.PrimitiveType<"string">} meshZone
- * @param {ActionParam.PrimitiveType<"string">} stateMachinePhase
+ * @param {ActionParam.PrimitiveType<"double">} measuredCapacity
+ * @param {ActionParam.PrimitiveType<"timestamp">} measurementTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [observationId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} regionCode
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [sourceId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface ingestCapacityMeasurement extends ActionDefinition<ingestCapacityMeasurement.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ingestCapacityMeasurement';
-    description: 'Updates a compute capacity cell with a new measurement value, respecting mesh placement and state machine constraints.';
+    description: 'Ingest a new compute capacity measurement from an observation.';
     displayName: 'Ingest Capacity Measurement';
     modifiedEntities: {
       ComputeCapacityCell: {
